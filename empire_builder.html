@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empire Builder: Political State Building Through History</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d0f1a;
+  --surface:#161929;
+  --card:#1e2338;
+  --gold:#c9a84c;
+  --gold-light:#e8c97a;
+  --gold-dim:#7a6230;
+  --text:#e8e0d0;
+  --muted:#8a8070;
+  --correct:#2d6a4f;
+  --correct-light:#52b788;
+  --wrong:#7f1d1d;
+  --wrong-light:#ef4444;
+  --accent:#3d5a8a;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Crimson Pro',Georgia,serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:20px;
+}
+.screen{display:none;width:100%;max-width:860px;animation:fadeIn .4s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* TITLE SCREEN */
+#title-screen{text-align:center;padding:60px 20px}
+.crest{font-size:64px;margin-bottom:20px;filter:drop-shadow(0 0 20px rgba(201,168,76,.4))}
+.game-title{
+  font-family:'Cinzel',serif;
+  font-size:clamp(28px,5vw,52px);
+  font-weight:700;
+  color:var(--gold);
+  letter-spacing:3px;
+  line-height:1.2;
+  margin-bottom:8px;
+  text-shadow:0 0 40px rgba(201,168,76,.3);
+}
+.game-subtitle{
+  font-family:'Cinzel',serif;
+  font-size:clamp(12px,2.5vw,18px);
+  color:var(--muted);
+  letter-spacing:4px;
+  margin-bottom:30px;
+}
+.divider{
+  width:200px;height:2px;
+  background:linear-gradient(to right,transparent,var(--gold),transparent);
+  margin:20px auto;
+}
+.intro-text{
+  font-size:18px;
+  line-height:1.8;
+  color:var(--muted);
+  max-width:560px;
+  margin:0 auto 40px;
+}
+.era-preview{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:0 auto 40px;
+  max-width:600px;
+}
+.era-chip{
+  background:var(--card);
+  border:1px solid var(--gold-dim);
+  border-radius:8px;
+  padding:10px 8px;
+  font-family:'Cinzel',serif;
+  font-size:11px;
+  color:var(--gold);
+  letter-spacing:.5px;
+}
+.era-chip span{display:block;font-family:'Crimson Pro',serif;color:var(--muted);font-size:11px;margin-top:3px;letter-spacing:0}
+.btn{
+  font-family:'Cinzel',serif;
+  font-size:16px;
+  letter-spacing:2px;
+  padding:16px 48px;
+  background:transparent;
+  border:2px solid var(--gold);
+  color:var(--gold);
+  cursor:pointer;
+  border-radius:4px;
+  transition:all .2s;
+  text-transform:uppercase;
+}
+.btn:hover{background:var(--gold);color:var(--bg)}
+.btn-primary{background:var(--gold);color:var(--bg)}
+.btn-primary:hover{background:var(--gold-light)}
+.btn-sm{font-size:13px;padding:10px 28px;letter-spacing:1px}
+
+/* PROGRESS BAR (top of game screens) */
+.progress-header{
+  background:var(--surface);
+  border:1px solid var(--gold-dim);
+  border-radius:12px;
+  padding:16px 20px;
+  margin-bottom:20px;
+}
+.era-dots{
+  display:flex;gap:6px;margin-bottom:10px;
+}
+.era-dot{
+  flex:1;height:6px;border-radius:3px;
+  background:var(--card);
+  transition:background .3s;
+  position:relative;
+}
+.era-dot.done{background:var(--gold)}
+.era-dot.current{background:var(--gold-dim);animation:pulse 1.5s infinite}
+.progress-labels{
+  display:flex;justify-content:space-between;
+  font-family:'Cinzel',serif;font-size:10px;color:var(--muted);letter-spacing:.5px;
+}
+.score-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--card);border:1px solid var(--gold-dim);
+  border-radius:20px;padding:6px 16px;
+  font-family:'Cinzel',serif;font-size:13px;color:var(--gold);
+}
+
+/* ERA INTRO */
+#era-intro{text-align:center;padding:20px 0}
+.era-number{
+  font-family:'Cinzel',serif;font-size:13px;letter-spacing:4px;
+  color:var(--gold-dim);margin-bottom:8px;
+}
+.era-title{
+  font-family:'Cinzel',serif;font-size:clamp(22px,4vw,38px);
+  font-weight:700;color:var(--gold);margin-bottom:6px;
+}
+.era-period{
+  font-family:'Cinzel',serif;font-size:14px;letter-spacing:2px;
+  color:var(--muted);margin-bottom:24px;
+}
+.era-context-card{
+  background:var(--card);border:1px solid var(--gold-dim);
+  border-radius:12px;padding:28px 32px;
+  text-align:left;margin-bottom:24px;
+}
+.context-label{
+  font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;
+  color:var(--gold);margin-bottom:12px;
+}
+.context-text{font-size:17px;line-height:1.8;color:var(--text)}
+.key-concepts{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;
+  margin-top:20px;
+}
+.concept-tag{
+  background:var(--surface);border:1px solid var(--gold-dim);
+  border-radius:6px;padding:8px 12px;
+  font-size:13px;color:var(--gold-light);
+  display:flex;align-items:center;gap:6px;
+}
+.concept-tag::before{content:'⚔';font-size:14px}
+
+/* QUESTION SCREEN */
+#question-screen{padding:10px 0}
+.q-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;
+}
+.q-counter{
+  font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:var(--muted);
+}
+.q-card{
+  background:var(--card);border:1px solid var(--gold-dim);
+  border-radius:12px;padding:28px 32px;margin-bottom:16px;
+}
+.q-era-tag{
+  font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;
+  color:var(--gold-dim);margin-bottom:12px;
+}
+.q-text{font-size:20px;line-height:1.7;color:var(--text);font-weight:600}
+.options-grid{display:flex;flex-direction:column;gap:10px}
+.option-btn{
+  background:var(--surface);
+  border:1px solid rgba(201,168,76,.3);
+  border-radius:10px;padding:16px 20px;
+  cursor:pointer;text-align:left;
+  font-family:'Crimson Pro',serif;font-size:17px;
+  color:var(--text);
+  transition:all .15s;
+  display:flex;align-items:center;gap:14px;
+}
+.option-btn:hover:not(:disabled){
+  border-color:var(--gold);background:var(--card);
+  transform:translateX(4px);
+}
+.option-btn:disabled{cursor:default;transform:none}
+.option-letter{
+  min-width:30px;height:30px;border-radius:50%;
+  background:var(--card);border:1px solid var(--gold-dim);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;font-size:13px;color:var(--gold);
+  flex-shrink:0;
+}
+.option-btn.correct{background:var(--correct);border-color:var(--correct-light)}
+.option-btn.correct .option-letter{background:var(--correct-light);color:#fff;border-color:transparent}
+.option-btn.wrong{background:var(--wrong);border-color:var(--wrong-light)}
+.option-btn.wrong .option-letter{background:var(--wrong-light);color:#fff;border-color:transparent}
+.option-btn.faded{opacity:.4}
+
+/* FEEDBACK */
+.feedback-card{
+  border-radius:12px;padding:20px 24px;margin-top:16px;
+  display:none;animation:fadeIn .3s ease;
+}
+.feedback-card.show{display:block}
+.feedback-card.correct-fb{background:rgba(45,106,79,.3);border:1px solid var(--correct-light)}
+.feedback-card.wrong-fb{background:rgba(127,29,29,.3);border:1px solid var(--wrong-light)}
+.feedback-title{
+  font-family:'Cinzel',serif;font-size:14px;letter-spacing:1px;
+  margin-bottom:8px;
+}
+.feedback-card.correct-fb .feedback-title{color:var(--correct-light)}
+.feedback-card.wrong-fb .feedback-title{color:var(--wrong-light)}
+.feedback-text{font-size:16px;line-height:1.7;color:var(--text)}
+.next-btn-wrap{text-align:center;margin-top:20px}
+
+/* ERA COMPLETE */
+#era-complete{text-align:center;padding:20px 0}
+.complete-icon{font-size:64px;margin-bottom:16px}
+.complete-title{
+  font-family:'Cinzel',serif;font-size:30px;color:var(--gold);margin-bottom:8px;
+}
+.era-score-display{
+  font-family:'Cinzel',serif;font-size:54px;font-weight:700;
+  color:var(--gold-light);margin:20px 0 8px;
+}
+.era-score-label{font-size:16px;color:var(--muted);margin-bottom:30px}
+.era-recap{
+  background:var(--card);border:1px solid var(--gold-dim);
+  border-radius:12px;padding:24px;text-align:left;margin-bottom:24px;
+}
+.recap-title{
+  font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;
+  color:var(--gold);margin-bottom:14px;
+}
+.recap-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:8px 0;border-bottom:1px solid rgba(201,168,76,.1);
+  font-size:15px;line-height:1.6;
+}
+.recap-item:last-child{border:none}
+.recap-check{color:var(--correct-light);font-size:16px;min-width:20px;margin-top:2px}
+.recap-cross{color:var(--wrong-light);font-size:16px;min-width:20px;margin-top:2px}
+
+/* FINAL SCREEN */
+#final-screen{text-align:center;padding:40px 20px}
+.trophy{font-size:80px;margin-bottom:16px;filter:drop-shadow(0 0 20px rgba(201,168,76,.5))}
+.final-title{
+  font-family:'Cinzel',serif;font-size:clamp(24px,4vw,42px);
+  font-weight:700;color:var(--gold);margin-bottom:6px;
+}
+.final-subtitle{font-size:18px;color:var(--muted);margin-bottom:30px}
+.total-score{
+  font-family:'Cinzel',serif;font-size:80px;font-weight:700;
+  color:var(--gold-light);line-height:1;
+}
+.total-label{font-size:18px;color:var(--muted);margin-bottom:6px}
+.grade-badge{
+  display:inline-block;
+  font-family:'Cinzel',serif;font-size:28px;font-weight:700;
+  padding:12px 40px;border-radius:8px;margin:20px 0;
+}
+.grade-A{background:rgba(45,106,79,.3);border:2px solid var(--correct-light);color:var(--correct-light)}
+.grade-B{background:rgba(58,90,60,.3);border:2px solid #86efac;color:#86efac}
+.grade-C{background:rgba(113,100,15,.3);border:2px solid #fbbf24;color:#fbbf24}
+.grade-D{background:rgba(127,29,29,.3);border:2px solid var(--wrong-light);color:var(--wrong-light)}
+.era-summary-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin:24px 0;
+}
+.era-summary-card{
+  background:var(--card);border:1px solid var(--gold-dim);
+  border-radius:10px;padding:14px 10px;
+}
+.es-title{
+  font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;
+  color:var(--gold);margin-bottom:6px;line-height:1.3;
+}
+.es-score{
+  font-family:'Cinzel',serif;font-size:22px;font-weight:700;
+  color:var(--gold-light);
+}
+.es-total{font-size:13px;color:var(--muted)}
+.final-message{
+  background:var(--card);border:1px solid var(--gold-dim);
+  border-radius:12px;padding:24px;
+  font-size:17px;line-height:1.8;color:var(--text);
+  margin:20px 0 30px;text-align:left;
+}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* Responsive */
+@media(max-width:600px){
+  .era-preview{grid-template-columns:repeat(2,1fr)}
+  .era-summary-grid{grid-template-columns:repeat(2,1fr)}
+  .q-card{padding:20px}
+  .q-text{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen" class="screen active">
+  <div class="crest">⚜</div>
+  <div class="game-title">Empire Builder</div>
+  <div class="game-subtitle">Political State Building Through History</div>
+  <div class="divider"></div>
+  <p class="intro-text">
+    Journey through 1,800 years of political history — from post-classical empires to the age of globalization. Answer trivia questions, test your knowledge of how states rise, expand, and fall.
+  </p>
+  <div class="era-preview">
+    <div class="era-chip">Era I<span>Post-Classical Empires<br>1200–1450</span></div>
+    <div class="era-chip">Era II<span>Gunpowder Empires<br>1450–1750</span></div>
+    <div class="era-chip">Era III<span>Industrialization<br>1750–1900</span></div>
+    <div class="era-chip">Era IV<span>Global Conflict<br>1900–Present</span></div>
+    <div class="era-chip">Era V<span>Cold War<br>1900–Present</span></div>
+    <div class="era-chip">Era VI<span>Globalization<br>1900–Present</span></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted);margin-bottom:28px">24 questions · AP World History · Group 3: POLITICAL Theme</p>
+  <button class="btn btn-primary" onclick="startGame()">Begin Your Reign</button>
+</div>
+
+<!-- ERA INTRO SCREEN -->
+<div id="era-intro" class="screen">
+  <div class="progress-header">
+    <div class="era-dots" id="era-dots"></div>
+    <div class="progress-labels">
+      <span id="pl-era">Era 1 of 6</span>
+      <div class="score-badge">⚜ Score: <strong id="score-display">0</strong></div>
+    </div>
+  </div>
+  <div class="era-number" id="era-number"></div>
+  <div class="era-title" id="era-title-display"></div>
+  <div class="era-period" id="era-period-display"></div>
+  <div class="divider"></div>
+  <div class="era-context-card">
+    <div class="context-label">Political Context</div>
+    <div class="context-text" id="era-context-text"></div>
+    <div class="key-concepts" id="era-concepts"></div>
+  </div>
+  <div style="text-align:center">
+    <button class="btn btn-primary" onclick="startEraQuestions()">Begin Era →</button>
+  </div>
+</div>
+
+<!-- QUESTION SCREEN -->
+<div id="question-screen" class="screen">
+  <div class="progress-header">
+    <div class="era-dots" id="q-era-dots"></div>
+    <div class="progress-labels">
+      <span id="q-pl-era"></span>
+      <div class="score-badge">⚜ <strong id="q-score-display">0</strong></div>
+    </div>
+  </div>
+  <div class="q-header">
+    <div class="q-counter" id="q-counter">Question 1 of 4</div>
+    <div style="display:flex;gap:6px" id="q-pips"></div>
+  </div>
+  <div class="q-card">
+    <div class="q-era-tag" id="q-era-tag"></div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+  <div class="options-grid" id="options-grid"></div>
+  <div class="feedback-card" id="feedback-card">
+    <div class="feedback-title" id="feedback-title"></div>
+    <div class="feedback-text" id="feedback-text"></div>
+  </div>
+  <div class="next-btn-wrap" id="next-btn-wrap" style="display:none">
+    <button class="btn btn-primary" onclick="nextQuestion()">Continue →</button>
+  </div>
+</div>
+
+<!-- ERA COMPLETE SCREEN -->
+<div id="era-complete" class="screen">
+  <div class="progress-header">
+    <div class="era-dots" id="ec-era-dots"></div>
+    <div class="progress-labels">
+      <span id="ec-pl-era"></span>
+      <div class="score-badge">⚜ <strong id="ec-score-display">0</strong></div>
+    </div>
+  </div>
+  <div class="complete-icon" id="complete-icon">🏰</div>
+  <div class="complete-title" id="complete-title"></div>
+  <div class="era-score-display" id="era-score-frac"></div>
+  <div class="era-score-label" id="era-score-label"></div>
+  <div class="era-recap" id="era-recap">
+    <div class="recap-title">Era Summary</div>
+    <div id="recap-items"></div>
+  </div>
+  <button class="btn btn-primary" onclick="nextEra()">Continue to Next Era →</button>
+</div>
+
+<!-- FINAL SCREEN -->
+<div id="final-screen" class="screen">
+  <div class="trophy" id="final-trophy">🏆</div>
+  <div class="final-title">Reign Complete</div>
+  <div class="final-subtitle">AP World History · Political State Building</div>
+  <div class="divider"></div>
+  <div class="total-label">Total Score</div>
+  <div class="total-score" id="final-score-display">0</div>
+  <div style="color:var(--muted);font-size:15px;margin-top:4px" id="final-score-fraction">out of 24</div>
+  <div class="grade-badge" id="grade-badge">A</div>
+  <div class="era-summary-grid" id="era-summary-grid"></div>
+  <div class="final-message" id="final-message"></div>
+  <div class="btn-row">
+    <button class="btn" onclick="restartGame()">Play Again</button>
+    <button class="btn btn-primary" onclick="shareScore()">Copy Score</button>
+  </div>
+</div>
+
+<script>
+const ERAS = [
+  {
+    id:1,
+    number:"Era I",
+    title:"Post-Classical Empires & Trade",
+    period:"1200 – 1450 CE",
+    icon:"🏰",
+    context:"After the fall of major classical empires, new states rose across Eurasia and Africa. Political leaders built power through military conquest, religious legitimacy, and control of trade routes. The Mongol Empire became the largest contiguous empire in history, while African and Islamic empires expanded through strategic alliances.",
+    concepts:["Mongol Khanates","Mandate of Heaven","Magna Carta","Mali Empire","Feudalism","Centralization"],
+    questions:[
+      {
+        q:"The Mongol Empire maintained political control over its vast territories primarily through:",
+        options:["Holding democratic councils with conquered peoples","Regional khanates governed by Genghis Khan's family, connected by the yam postal relay system","A single centralized bureaucracy based in Beijing","Converting all conquered peoples to the same religion"],
+        answer:1,
+        explanation:"The Mongols divided their empire into khanates, each ruled by a descendant of Genghis Khan. The yam relay system — a network of horse-mounted messengers — allowed rapid communication and troop movement across thousands of miles, making the empire governable."
+      },
+      {
+        q:"The Magna Carta (1215) was significant to political state building because it established that:",
+        options:["England would become the world's first democracy","Even kings are subject to the law and cannot act arbitrarily against nobles","The Pope held supreme authority over all European monarchs","All English citizens had the right to vote"],
+        answer:1,
+        explanation:"The Magna Carta was a revolutionary political document — it forced King John to accept that royal power had limits. By establishing that rulers must follow the law, it laid the foundation for constitutional government centuries later."
+      },
+      {
+        q:"The Mali Empire under Mansa Musa expanded political power by:",
+        options:["Conquering all of North Africa through military campaigns","Controlling trans-Saharan trade routes and using Islam to build diplomatic legitimacy","Forming a military alliance with the Mongol Empire","Establishing colonies along the West African coast"],
+        answer:1,
+        explanation:"Mansa Musa was a master of political state building. His famous pilgrimage to Mecca (1324) displayed Mali's wealth and spread its reputation globally. Control of gold and salt trade routes gave Mali economic dominance, while Islam provided political legitimacy with Muslim trading partners."
+      },
+      {
+        q:"In China, the Confucian Civil Service Examination system was a political tool because it:",
+        options:["Gave military generals direct control over the government","Created a loyal, educated bureaucracy that served the emperor rather than regional warlords","Allowed ordinary citizens to elect their own representatives","Was used to spread Buddhism throughout East Asia"],
+        answer:1,
+        explanation:"The civil service examination was political genius — it created a bureaucracy whose loyalty was to the state (and the emperor), not to powerful regional families. Officials earned their positions through merit, not birth, making the government more efficient and the emperor's control more secure."
+      }
+    ]
+  },
+  {
+    id:2,
+    number:"Era II",
+    title:"Transoceanic Connections & Gunpowder Empires",
+    period:"1450 – 1750 CE",
+    icon:"⚔️",
+    context:"The invention and spread of gunpowder weapons transformed state building. Three Islamic empires — Ottoman, Safavid, and Mughal — used firearms to build powerful centralized states. Meanwhile, European monarchs built absolute power at home while establishing colonial empires overseas using joint-stock companies as political tools.",
+    concepts:["Ottoman Devshirme","Absolute Monarchy","Encomienda System","Gunpowder Empires","Colonialism","Divine Right"],
+    questions:[
+      {
+        q:"The Ottoman devshirme system was a political state-building tool that:",
+        options:["Collected taxes from Christian minority groups","Recruited Christian boys into elite military and bureaucratic positions, creating officials loyal only to the Sultan","Forced conquered peoples to convert to Islam","Selected regional governors through popular elections"],
+        answer:1,
+        explanation:"The devshirme was politically brilliant — boys taken from Christian families were converted, given elite education, and placed in the Janissary corps or government. With no family connections in the empire, they were completely dependent on — and loyal to — the Sultan. This prevented nobles from building independent power bases."
+      },
+      {
+        q:"European absolute monarchs like Louis XIV of France built state power by:",
+        options:["Sharing power equally with nobles and the church","Centralizing authority at Versailles, controlling the nobility, and building professional standing armies","Establishing democratic parliaments in each province","Outsourcing military power entirely to mercenary companies"],
+        answer:1,
+        explanation:"Louis XIV's famous phrase 'L'état, c'est moi' (I am the state) captures absolutism perfectly. He moved the nobility to Versailles to keep them entertained and dependent, built a massive professional army loyal to the crown, and eliminated rival power centers — the model of centralized state power."
+      },
+      {
+        q:"Spain's encomienda system in the Americas was a form of political state building because it:",
+        options:["Granted indigenous peoples self-governance and legal rights","Extended Spanish Crown authority by giving conquistadors the right to indigenous labor as reward for conquest","Established trade partnerships with indigenous empires","Created a democratic system of governance in the colonies"],
+        answer:1,
+        explanation:"The encomienda was the Spanish Crown's tool for controlling the Americas. It rewarded conquistadors with indigenous labor while extracting resources for Spain. By making colonizers dependent on Crown grants, Spain extended political control thousands of miles away — empire-building through legal and economic structures."
+      },
+      {
+        q:"The Safavid Empire made Shia Islam the state religion of Persia primarily to:",
+        options:["Promote tolerance of all religions within the empire","Create a distinct political and cultural identity that separated Persia from the Sunni Ottoman Empire","Convert all subjects to Islam through peaceful missionary work","Form an alliance with Christian European states"],
+        answer:1,
+        explanation:"Making Shia Islam the state religion was a calculated political move. It differentiated the Safavid state from the rival Ottoman Empire (Sunni) and gave Persia a unique identity that bound the population together. Religion was a political tool for state cohesion and legitimacy."
+      }
+    ]
+  },
+  {
+    id:3,
+    number:"Era III",
+    title:"Industrialization & Imperialism",
+    period:"1750 – 1900 CE",
+    icon:"🏭",
+    context:"Industrialization gave European states unprecedented economic and military power, which they used to build global empires. By 1900, European powers controlled 80% of the world's landmass. States used new political ideologies to justify imperialism while non-European nations like Japan faced a stark choice: modernize or be colonized.",
+    concepts:["Berlin Conference","Meiji Restoration","Social Darwinism","Direct vs. Indirect Rule","Nationalism","Scramble for Africa"],
+    questions:[
+      {
+        q:"The Meiji Restoration (1868) transformed Japan's political structure by:",
+        options:["Restoring full power to the traditional Shogunate military government","Centralizing power under the Emperor, abolishing feudalism, modernizing the military, and adopting Western political institutions","Making Japan a colony of the British Empire","Establishing a communist government modeled on European socialism"],
+        answer:1,
+        explanation:"Japan's Meiji leaders recognized the threat of Western imperialism and chose radical political reform over conquest. They abolished feudalism, created a modern constitution (1889), built a professional military, and industrialized rapidly — the only non-Western nation to successfully resist colonization through political modernization."
+      },
+      {
+        q:"The Berlin Conference (1884–85) represented European political state building because:",
+        options:["It created a United Nations-style body to prevent future wars","African leaders negotiated new borders to strengthen their states","European powers divided Africa among themselves without any African input, establishing colonial political control","It established free trade zones across the African continent"],
+        answer:1,
+        explanation:"The Berlin Conference was pure imperial state building — European powers sat in Germany and drew arbitrary lines across Africa, dividing the continent based on their interests. This 'Scramble for Africa' was political expansion through diplomacy rather than just military force, showing how states can build power through agreements among themselves."
+      },
+      {
+        q:"After the Indian Rebellion of 1857, Britain changed its political approach to India by:",
+        options:["Granting India significant self-governance in response to the uprising","Ending the East India Company's rule and placing India under direct Crown control as a formal empire","Withdrawing British forces and ending colonization of India","Allowing Indian leaders to elect a representative government"],
+        answer:1,
+        explanation:"The rebellion was a wake-up call. Britain replaced the East India Company (a private corporation with political power) with direct Crown rule — Queen Victoria became Empress of India in 1876. This was a massive shift in political structure, making India a formal part of the British imperial state with direct government administration."
+      },
+      {
+        q:"Social Darwinism and 'The White Man's Burden' were used as political justifications for:",
+        options:["Workers' rights movements in industrial Europe","Women's suffrage movements in the United States and Britain","European political domination and colonization of Africa and Asia","The abolition of slavery in the Americas"],
+        answer:1,
+        explanation:"Ideologies like Social Darwinism (claiming European 'superiority' was scientifically proven) and Kipling's 'White Man's Burden' gave imperialists political cover. They argued that European political domination was not just acceptable but beneficial — a 'civilizing mission.' This shows how states use ideology to justify expansion and maintain public support for imperial policies."
+      }
+    ]
+  },
+  {
+    id:4,
+    number:"Era IV",
+    title:"Global Conflict",
+    period:"1900 – Present",
+    icon:"🌍",
+    context:"The 20th century's two world wars destroyed four major empires and reshuffled global political power entirely. New ideologies — fascism, communism, democracy — competed for dominance. The wars demonstrated both the destructive potential of modern states and their capacity for international cooperation to prevent future conflicts.",
+    concepts:["Treaty of Versailles","League of Nations","Fascism","Totalitarianism","Collapse of Empires","Collective Security"],
+    questions:[
+      {
+        q:"Which of the following empires did NOT collapse as a direct result of World War I?",
+        options:["Ottoman Empire","Austro-Hungarian Empire","Russian Empire","British Empire"],
+        answer:3,
+        explanation:"WWI caused the Ottoman, Austro-Hungarian, Russian, and German Empires to collapse — a massive reshaping of global political boundaries. The British Empire actually expanded after WWI, gaining former German colonies as League of Nations 'mandates.' However, WWI planted the seeds of British imperial decline, which became clear after WWII."
+      },
+      {
+        q:"The Treaty of Versailles (1919) contributed to future political instability in Germany by:",
+        options:["Giving Germany new territories in Eastern Europe as compensation","Forcing Germany to accept full war guilt, pay massive reparations, and dramatically reduce its military","Allowing Germany to immediately join the League of Nations","Creating a stable democratic constitution for the new German republic"],
+        answer:1,
+        explanation:"The 'War Guilt Clause,' crushing reparations (equivalent to trillions today), and military restrictions humiliated Germany and destabilized its fragile Weimar Republic economically and politically. This deliberately weakened political state became fertile ground for extremism — conditions that directly enabled Hitler's rise to power."
+      },
+      {
+        q:"Fascist governments in Italy and Germany built state power through:",
+        options:["Free elections and democratic referendums to gain popular support","Extreme nationalism, mass propaganda, scapegoating of minority groups, and single-party authoritarian control","Military alliances with the Soviet Union against Western democracies","Economic sanctions against neighboring countries to expand influence"],
+        answer:1,
+        explanation:"Fascism was the ultimate authoritarian state-building project — total control of politics, economy, media, and culture under one party and one leader. Both Mussolini and Hitler used propaganda to create nationalist fervor, then used emergency powers and violence to eliminate political opposition and consolidate absolute state power rapidly."
+      },
+      {
+        q:"The League of Nations (1920) failed as a political institution primarily because:",
+        options:["It gave too much power to smaller nations over great powers","The United States Senate rejected membership, and the League had no military force to enforce decisions","It was controlled by the losing powers of WWI — Germany and Austria","It focused only on economic issues rather than political conflicts"],
+        answer:1,
+        explanation:"The League's fatal flaw was American absence — the very nation that proposed it never joined due to Senate isolationism. Without U.S. power and resources, and without a military force of its own, the League could only pass resolutions that aggressors like Japan and Italy simply ignored. Collective security requires collective commitment."
+      }
+    ]
+  },
+  {
+    id:5,
+    number:"Era V",
+    title:"Cold War & Decolonization",
+    period:"1900 – Present",
+    icon:"☢️",
+    context:"After WWII, two superpowers — the USA and USSR — competed for global political dominance while colonized peoples across Asia and Africa demanded independence. The Cold War was a battle of political systems: capitalism vs. communism. Decolonization created dozens of new states, reshaping the global political map entirely.",
+    concepts:["Containment Policy","Non-Aligned Movement","United Nations","Proxy Wars","Decolonization","Truman Doctrine"],
+    questions:[
+      {
+        q:"The Cold War was fundamentally a conflict over:",
+        options:["Control of oil resources in the Middle East","Which political-economic system — American democratic capitalism or Soviet communism — would dominate the global order","Military superiority between NATO and Warsaw Pact forces","Who would control former European colonies in Africa and Asia"],
+        answer:1,
+        explanation:"The Cold War was ideological at its core — a competition between two visions of how states should be organized politically and economically. Both superpowers used proxy wars, economic aid, military alliances, and propaganda to spread their systems globally, because each believed the other's political model was an existential threat."
+      },
+      {
+        q:"The Non-Aligned Movement (founded at the 1955 Bandung Conference) showed new states building political power by:",
+        options:["Joining NATO to gain military protection from Western powers","Becoming Soviet satellite states in exchange for economic development aid","Refusing to align with either superpower to maintain political independence and sovereignty","Forming a new military alliance against both the United States and Soviet Union"],
+        answer:1,
+        explanation:"Leaders like Nehru (India), Nasser (Egypt), and Sukarno (Indonesia) refused to be pawns in superpower competition. By staying non-aligned, they preserved sovereignty and could negotiate aid from both sides. This was political state building through diplomatic independence — asserting that new nations had their own political agency."
+      },
+      {
+        q:"The United Nations (1945) represented a new model of political organization because:",
+        options:["It replaced all individual national governments with a single world government","It created a supranational body where states collectively address global issues while retaining sovereignty","It gave the United States effective veto power over all major global political decisions","It immediately ended colonialism by granting independence to all territories"],
+        answer:1,
+        explanation:"The UN was a new political experiment — states retained full sovereignty but agreed to a framework for collective decision-making. The Security Council (5 permanent members with veto power) reflected post-WWII political realities. Unlike the League of Nations, the UN included the great powers and had broader mechanisms for collective action."
+      },
+      {
+        q:"The fall of the Berlin Wall (1989) and collapse of the Soviet Union (1991) represented:",
+        options:["The beginning of the Cold War between East and West Germany","The military defeat of the Soviet Union by NATO forces","The collapse of communist political systems across Eastern Europe and the end of the Soviet state","Proof that communist economics had succeeded over capitalist systems"],
+        answer:2,
+        explanation:"The Wall's fall symbolized communism's political collapse in Eastern Europe. Within two years, 15 Soviet republics declared independence and the USSR dissolved — the largest political restructuring since WWII. This was political state building in reverse: the disintegration of one of history's most powerful states, primarily due to political and economic failures."
+      }
+    ]
+  },
+  {
+    id:6,
+    number:"Era VI",
+    title:"Globalization",
+    period:"1900 – Present",
+    icon:"🌐",
+    context:"Globalization has fundamentally challenged the traditional nation-state. While states remain the primary political units, international organizations, multinational corporations, and global communication networks all constrain and reshape state power. New forms of political organization — like the European Union — emerge as states cooperate and sometimes share sovereignty.",
+    concepts:["Supranational Organizations","Sovereignty Challenges","Belt and Road Initiative","Arab Spring","European Union","Global Governance"],
+    questions:[
+      {
+        q:"The European Union (EU) represents a new form of political state building because it:",
+        options:["Replaced all European national governments with a single federal European state","Created a supranational political body where member states voluntarily share sovereignty over trade, currency, and borders","Formed a military alliance specifically against the United States","Established a communist-style planned economy across all member nations"],
+        answer:1,
+        explanation:"The EU is a genuinely novel political experiment — nations voluntarily transfer aspects of sovereignty (currency with the Euro, border control in the Schengen Area, trade policy) to supranational institutions while remaining independent states. This 'pooled sovereignty' challenges the traditional Westphalian model of absolute national sovereignty."
+      },
+      {
+        q:"Globalization has challenged traditional state political power by:",
+        options:["Making national governments more powerful and autonomous than at any previous point in history","Allowing multinational corporations, international organizations, and global financial markets to influence decisions once made solely by sovereign states","Eliminating the need for international organizations like the United Nations","Increasing military conflicts between nations over economic resources"],
+        answer:1,
+        explanation:"When Apple has a market cap larger than most nations' GDPs, when the IMF can dictate economic policy as a condition of loans, and when the WTO can rule against national trade policies, state sovereignty is genuinely constrained. Globalization creates a world where states must negotiate their power with non-state actors — a fundamental shift in political state building."
+      },
+      {
+        q:"The 'Arab Spring' (2010–2012) demonstrated globalization's impact on political state building because:",
+        options:["Western military intervention overthrew authoritarian governments across the Middle East","Economic sanctions imposed by the IMF forced political reform","Social media and global information networks enabled citizens to rapidly organize against authoritarian governments","A coordinated UN peacekeeping mission successfully democratized the region"],
+        answer:2,
+        explanation:"The Arab Spring showed that globalization — specifically information technology — had changed the political power dynamic between states and citizens. Twitter and Facebook allowed protesters in Tunisia, Egypt, Libya, and Syria to organize rapidly, share information despite state censorship, and connect with global audiences. Technology became a political weapon against authoritarian state power."
+      },
+      {
+        q:"China's Belt and Road Initiative (BRI) is an example of 21st-century political state building because:",
+        options:["It provides free infrastructure aid with no political conditions attached","It uses economic investment in developing nations to expand Chinese political influence globally — infrastructure as geopolitical strategy","It is a formal military alliance between China and all participating nations","It funds democratic elections and political reforms in developing countries"],
+        answer:1,
+        explanation:"The BRI invests hundreds of billions in infrastructure across Asia, Africa, and Europe. Critics call it 'debt-trap diplomacy' — nations unable to repay loans may grant China political concessions, port access, or military basing rights. This is political state building through economic tools: China expands its geopolitical influence without military conquest, using investment as a 21st-century form of imperial extension."
+      }
+    ]
+  }
+];
+
+let currentEra = 0;
+let currentQuestion = 0;
+let totalScore = 0;
+let eraScores = [];
+let eraAnswers = [];
+let selectedAnswer = null;
+let answered = false;
+
+function updateDots(containerId){
+  const c = document.getElementById(containerId);
+  c.innerHTML = ERAS.map((e,i)=>`<div class="era-dot ${i<currentEra?'done':i===currentEra?'current':''}"></div>`).join('');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startGame(){
+  currentEra=0; currentQuestion=0; totalScore=0; eraScores=[]; eraAnswers=[];
+  showEraIntro();
+}
+
+function showEraIntro(){
+  const era = ERAS[currentEra];
+  document.getElementById('era-number').textContent = era.number;
+  document.getElementById('era-title-display').textContent = era.title;
+  document.getElementById('era-period-display').textContent = era.period;
+  document.getElementById('era-context-text').textContent = era.context;
+  document.getElementById('era-concepts').innerHTML = era.concepts.map(c=>`<div class="concept-tag">${c}</div>`).join('');
+  document.getElementById('score-display').textContent = totalScore;
+  document.getElementById('pl-era').textContent = `Era ${currentEra+1} of 6`;
+  updateDots('era-dots');
+  showScreen('era-intro');
+}
+
+function startEraQuestions(){
+  currentQuestion=0;
+  eraAnswers[currentEra]=[];
+  showQuestion();
+}
+
+function showQuestion(){
+  const era = ERAS[currentEra];
+  const q = era.questions[currentQuestion];
+  answered=false; selectedAnswer=null;
+
+  document.getElementById('q-era-tag').textContent = `${era.number} · ${era.title}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-counter').textContent = `Question ${currentQuestion+1} of ${era.questions.length}`;
+  document.getElementById('q-score-display').textContent = totalScore;
+  document.getElementById('q-pl-era').textContent = `Era ${currentEra+1} of 6`;
+  updateDots('q-era-dots');
+
+  const pips = document.getElementById('q-pips');
+  pips.innerHTML = era.questions.map((_,i)=>{
+    const ans = eraAnswers[currentEra]?.[i];
+    let bg = 'rgba(201,168,76,.2)';
+    if(ans===true) bg='var(--correct-light)';
+    else if(ans===false) bg='var(--wrong-light)';
+    else if(i===currentQuestion) bg='var(--gold)';
+    return `<div style="width:10px;height:10px;border-radius:50%;background:${bg};transition:background .3s"></div>`;
+  }).join('');
+
+  const grid = document.getElementById('options-grid');
+  const letters = ['A','B','C','D'];
+  grid.innerHTML = q.options.map((opt,i)=>`
+    <button class="option-btn" onclick="selectAnswer(${i})">
+      <div class="option-letter">${letters[i]}</div>
+      <span>${opt}</span>
+    </button>
+  `).join('');
+
+  const fb = document.getElementById('feedback-card');
+  fb.className='feedback-card';
+  document.getElementById('next-btn-wrap').style.display='none';
+
+  showScreen('question-screen');
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered=true;
+  selectedAnswer=idx;
+  const era = ERAS[currentEra];
+  const q = era.questions[currentQuestion];
+  const correct = idx===q.answer;
+  if(correct) totalScore++;
+
+  eraAnswers[currentEra][currentQuestion]=correct;
+
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.answer) b.classList.add('correct');
+    else if(i===idx && !correct) b.classList.add('wrong');
+    else b.classList.add('faded');
+  });
+
+  const fb = document.getElementById('feedback-card');
+  fb.className=`feedback-card ${correct?'correct-fb':'wrong-fb'} show`;
+  document.getElementById('feedback-title').textContent = correct ? '✓ Correct!' : '✗ Incorrect';
+  document.getElementById('feedback-text').textContent = q.explanation;
+
+  document.getElementById('q-score-display').textContent=totalScore;
+  document.getElementById('next-btn-wrap').style.display='block';
+
+  const pips = document.getElementById('q-pips');
+  pips.innerHTML = era.questions.map((_,i)=>{
+    const ans = eraAnswers[currentEra]?.[i];
+    let bg = 'rgba(201,168,76,.2)';
+    if(ans===true) bg='var(--correct-light)';
+    else if(ans===false) bg='var(--wrong-light)';
+    return `<div style="width:10px;height:10px;border-radius:50%;background:${bg};transition:background .3s"></div>`;
+  }).join('');
+}
+
+function nextQuestion(){
+  currentQuestion++;
+  if(currentQuestion >= ERAS[currentEra].questions.length){
+    showEraComplete();
+  } else {
+    showQuestion();
+  }
+}
+
+function showEraComplete(){
+  const era = ERAS[currentEra];
+  const answers = eraAnswers[currentEra];
+  const eraScore = answers.filter(Boolean).length;
+  eraScores[currentEra] = eraScore;
+
+  const icons=['🏰','⚔️','🏭','🌍','☢️','🌐'];
+  document.getElementById('complete-icon').textContent = icons[currentEra];
+  document.getElementById('complete-title').textContent = `${era.title} Complete`;
+  document.getElementById('era-score-frac').textContent = `${eraScore} / ${era.questions.length}`;
+  document.getElementById('era-score-label').textContent = eraScore===era.questions.length ? 'Perfect! You mastered this era.' : eraScore>=era.questions.length/2 ? 'Good work — keep going!' : 'Review this era to strengthen your knowledge.';
+  document.getElementById('ec-score-display').textContent=totalScore;
+  document.getElementById('ec-pl-era').textContent=`Era ${currentEra+1} of 6`;
+  updateDots('ec-era-dots');
+
+  const items = era.questions.map((q,i)=>{
+    const correct = answers[i];
+    return `<div class="recap-item">
+      <span class="${correct?'recap-check':'recap-cross'}">${correct?'✓':'✗'}</span>
+      <span>${q.q.length>80?q.q.slice(0,80)+'…':q.q}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('recap-items').innerHTML=items;
+
+  showScreen('era-complete');
+}
+
+function nextEra(){
+  currentEra++;
+  if(currentEra >= ERAS.length){
+    showFinal();
+  } else {
+    currentQuestion=0;
+    showEraIntro();
+  }
+}
+
+function showFinal(){
+  const total = ERAS.reduce((s,e)=>s+e.questions.length,0);
+  const pct = totalScore/total;
+
+  let grade, gradeClass, trophy, message;
+  if(pct>=.92){grade='A+';gradeClass='grade-A';trophy='🏆';message='Outstanding performance! You have mastered the political history of the world. From the Mongol khanates to the Belt and Road Initiative, you demonstrated comprehensive understanding of how states build, expand, and restructure power across 1,800 years of history. Your knowledge of political state building is exceptional — Mr. Cates would be proud.';}
+  else if(pct>=.83){grade='A';gradeClass='grade-A';trophy='🥇';message='Excellent work! You showed strong mastery of political state building across all eras. A few questions gave you trouble, but your overall understanding is impressive. You clearly grasp the key patterns: how states use military force, ideology, legal structures, and economic tools to build and maintain power.';}
+  else if(pct>=.75){grade='B';gradeClass='grade-B';trophy='🥈';message='Good performance! You understand the major themes of political state building well. Review the eras where you lost points — particularly the specific mechanisms states used to centralize power and the political consequences of globalization. A solid foundation for your AP exam.';}
+  else if(pct>=.65){grade='C';gradeClass='grade-C';trophy='📜';message='Decent effort! You grasped the broad themes but struggled with specific details. Focus on the political tools states used in each era: the devshirme, the Magna Carta, the Berlin Conference, the Cold War containment policy, and the EU\'s shared sovereignty model. These specific mechanisms are key to AP success.';}
+  else{grade='D';gradeClass='grade-D';trophy='📖';message='Keep studying! Political state building is complex, but the patterns are clear once you see them: states expand through military force, legitimize power through ideology and law, and face decline when those systems break down. Review the era contexts and practice connecting specific events to the broader theme of how political power is built and maintained.';}
+
+  document.getElementById('final-trophy').textContent=trophy;
+  document.getElementById('final-score-display').textContent=totalScore;
+  document.getElementById('final-score-fraction').textContent=`out of ${total}`;
+  document.getElementById('grade-badge').textContent=`Grade: ${grade}`;
+  document.getElementById('grade-badge').className=`grade-badge ${gradeClass}`;
+  document.getElementById('final-message').textContent=message;
+
+  const eraNames=['Post-Classical','Gunpowder Empires','Industrialization','Global Conflict','Cold War','Globalization'];
+  document.getElementById('era-summary-grid').innerHTML=ERAS.map((e,i)=>`
+    <div class="era-summary-card">
+      <div class="es-title">${eraNames[i]}</div>
+      <div class="es-score">${eraScores[i]||0}</div>
+      <div class="es-total">out of ${e.questions.length}</div>
+    </div>
+  `).join('');
+
+  showScreen('final-screen');
+}
+
+function restartGame(){
+  showScreen('title-screen');
+}
+
+function shareScore(){
+  const total=ERAS.reduce((s,e)=>s+e.questions.length,0);
+  const text=`🏆 Empire Builder: Political State Building\nScore: ${totalScore}/${total}\nAP World History · Group 3\n\nEra Breakdown:\n${ERAS.map((e,i)=>`${e.number}: ${eraScores[i]||0}/${e.questions.length}`).join('\n')}`;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=event.target;
+    btn.textContent='Copied!';
+    setTimeout(()=>btn.textContent='Copy Score',2000);
+  }).catch(()=>alert(text));
+}
+</script>
+</body>
+</html>
